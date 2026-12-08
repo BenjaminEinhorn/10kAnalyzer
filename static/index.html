@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6fa">
+  <title>Filing Lens — Financial filings workspace</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 19V9m5 10V5m5 14v-7m5 7V8" stroke-width="2.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h5M8 12h6m-6 4h6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 16V4m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13m-8 3v7m4-7v7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#workspace">
+      <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+      <span>Filing Lens<small>RESEARCH WORKSPACE</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#workspace" data-view="workspace" aria-current="page"><svg><use href="#i-doc"/></svg>SEC filings</a>
+      <a href="#search" data-view="search"><svg><use href="#i-search"/></svg>Ask your filings</a>
+      <a href="#library" data-view="library"><svg><use href="#i-folder"/></svg>Document library <span id="nav-count" class="nav-count" hidden></span></a>
+    </nav>
+    <div class="local"><svg><use href="#i-lock"/></svg><div><strong>Local workspace</strong><small>Files stored on this device</small></div></div>
+  </aside>
+
+  <main id="main">
+    <header class="topbar">
+      <span id="section-title">SEC filings</span>
+      <div class="topbar-actions">
+        <button class="button primary add-documents"><svg><use href="#i-plus"/></svg>Add documents</button>
+      </div>
+    </header>
+    <div class="container">
+      <p id="activity" class="activity" role="status" hidden></p>
+      <section id="workspace" aria-labelledby="edgar-title">
+        <header class="edgar-intro">
+          <div class="tile"><svg aria-hidden="true"><use href="#i-doc"/></svg></div>
+          <div>
+            <h1 id="edgar-title">SEC EDGAR filings</h1>
+            <p>Add companies, compare their recent filings, and import the ones you want to research.</p>
+          </div>
+        </header>
+
+        <section class="card edgar-panel" aria-labelledby="edgar-lookup-title">
+          <h2 id="edgar-lookup-title">Find companies</h2>
+          <fieldset id="edgar-lookup-controls" class="edgar-controls">
+            <form id="edgar-form" class="edgar-form">
+              <div class="edgar-field">
+                <label for="edgar-query">Company name, ticker, or SEC CIK</label>
+                <div class="edgar-query">
+                  <input id="edgar-query" required maxlength="100" placeholder="e.g. AAPL or Microsoft" autocomplete="off">
+                  <button class="button primary" type="submit"><svg aria-hidden="true"><use href="#i-search"/></svg>Find company</button>
+                </div>
+              </div>
+              <div id="edgar-contact-field" class="edgar-field">
+                <label for="edgar-contact">SEC contact email</label>
+                <input id="edgar-contact" type="email" required maxlength="254" autocomplete="email" aria-describedby="edgar-contact-help">
+                <small id="edgar-contact-help">Sent to the SEC with requests to identify the requester.</small>
+              </div>
+            </form>
+            <div id="edgar-companies" class="edgar-company-results" aria-label="Matching companies" hidden></div>
+            <div id="edgar-coverage" class="edgar-coverage" hidden>
+              <strong>Companies in view</strong>
+              <ul id="edgar-tracked" class="edgar-tracked"></ul>
+            </div>
+          </fieldset>
+          <p id="edgar-lookup-feedback" class="activity edgar-feedback" role="status" hidden></p>
+        </section>
+
+        <section class="card edgar-panel edgar-filings" aria-labelledby="edgar-filings-title">
+          <fieldset id="edgar-filing-controls" class="edgar-controls">
+            <div class="edgar-filings-header">
+              <div>
+                <h2 id="edgar-filings-title" tabindex="-1">Recent filings</h2>
+                <p id="edgar-filings-count" hidden></p>
+              </div>
+              <div class="edgar-filters" id="edgar-filters" hidden>
+                <select id="edgar-company-filter" aria-label="Company filter"><option value="">All companies</option></select>
+                <select id="edgar-form-filter" aria-label="Filing type">
+                  <option value="all">All filing types</option>
+                  <option value="annual">Annual reports</option>
+                  <option value="quarterly">Quarterly reports</option>
+                  <option value="current">Current reports</option>
+                </select>
+              </div>
+            </div>
+            <div class="edgar-table-wrap" id="edgar-table-wrap" hidden>
+              <table class="edgar-table" aria-label="Recent SEC filings">
+                <thead><tr>
+                  <th scope="col"><input id="edgar-select-visible" type="checkbox" aria-label="Select visible filings"></th>
+                  <th scope="col">Company</th><th scope="col">Form</th><th scope="col">Filed</th><th scope="col">Source</th>
+                </tr></thead>
+                <tbody id="edgar-filing-list"></tbody>
+              </table>
+            </div>
+            <p id="edgar-empty" class="edgar-empty">Add a company above to see its filings here.</p>
+            <div id="edgar-selection-bar" class="edgar-selection-bar" hidden>
+              <div class="edgar-selection-info">
+                <span id="edgar-selection-count" aria-live="polite">0 selected</span>
+                <button id="edgar-clear" class="text-link" type="button" hidden>Clear selection</button>
+              </div>
+              <div class="edgar-selection-actions">
+                <button class="button secondary" type="button" id="edgar-more" hidden>Show more</button>
+                <button class="button primary" type="button" id="edgar-import" disabled><svg aria-hidden="true"><use href="#i-plus"/></svg>Import selected</button>
+              </div>
+            </div>
+          </fieldset>
+          <p id="edgar-import-feedback" class="activity edgar-feedback" role="status" hidden></p>
+          <a class="text-link edgar-search-link" href="#search" id="edgar-search-imports" hidden>Search your imported filings <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </section>
+      </section>
+
+      <section id="search" hidden aria-labelledby="search-view-title">
+        <header class="edgar-intro">
+          <div class="tile"><svg aria-hidden="true"><use href="#i-search"/></svg></div>
+          <div>
+            <h1 id="search-view-title">Ask your filings</h1>
+            <p>Search your library for passages that answer your question.</p>
+          </div>
+        </header>
+
+        <section class="card search-card" aria-label="Search the document library">
+          <form id="search-form">
+            <label class="visually-hidden" for="question">Your question</label>
+            <div class="search-field">
+              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="question" name="question" placeholder="What drove revenue growth in 2024?" required minlength="2" maxlength="1000" autocomplete="off">
+              <button id="search-button" class="button primary" type="submit">Search <svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="search-options">
+              <div class="select-wrap"><svg aria-hidden="true"><use href="#i-folder"/></svg>
+                <select id="scope" aria-label="Documents to search"><option value="">All documents</option></select>
+                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+              </div>
+              <label id="ai-option" class="ai-option" hidden><input id="include-ai" type="checkbox"> Generate an AI answer <small>Uses OpenAI</small></label>
+            </div>
+          </form>
+          <div class="suggestions" aria-label="Example questions">
+            <span>Try asking</span>
+            <button class="chip" type="button" data-question="What drove revenue growth in 2024?">Revenue growth</button>
+            <button class="chip" type="button" data-question="What risk factors does the company disclose?">Risk factors</button>
+            <button class="chip" type="button" data-question="When does the term loan mature?">Debt maturities</button>
+          </div>
+        </section>
+
+        <section id="results" aria-labelledby="results-title" hidden tabindex="-1"></section>
+
+        <div class="dashboard-bottom">
+          <section class="card library-overview" aria-labelledby="recent-title">
+            <div class="overview-heading">
+              <div><h2 id="recent-title">Your documents</h2><p>Filings ready to search.</p></div>
+              <a class="text-link" href="#library">View library <svg><use href="#i-arrow"/></svg></a>
+            </div>
+            <div id="recent-documents" class="document-list"></div>
+          </section>
+          <section class="card sample-card" aria-labelledby="sample-title">
+            <div class="tile"><svg><use href="#i-spark"/></svg></div>
+            <div><h2 id="sample-title">Try a sample filing</h2>
+              <p>Explore a fictional annual report before adding your own documents.</p>
+              <button id="load-sample" class="text-link" type="button">Load sample filing <svg><use href="#i-arrow"/></svg></button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="library" class="library-view" hidden aria-labelledby="library-title">
+        <h1 id="library-title">Document library</h1>
+        <p>Manage the filings available in your workspace.</p>
+        <div id="all-documents" class="card document-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <div class="dialog-header"><div><h2 id="upload-title">Add documents</h2><p>Choose the financial filings you want to search.</p></div>
+      <button type="button" class="icon-button close-dialog" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <form id="upload-form">
+      <label class="dropzone" for="file-input" id="dropzone">
+        <div class="tile"><svg><use href="#i-upload"/></svg></div>
+        <strong>Click to choose files or drag them here</strong>
+        <span>PDF, TXT, or Markdown · up to 25 MB per file</span>
+      </label>
+      <input class="visually-hidden" id="file-input" type="file" accept=".pdf,.txt,.md" multiple>
+      <ul id="file-list" class="file-list" aria-live="polite"></ul>
+      <p id="upload-feedback" class="activity" role="status" hidden></p>
+      <div class="dialog-footer"><button class="button secondary close-dialog" type="button">Close</button>
+        <button class="button primary" id="upload-button" type="submit" disabled>Add files</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <div class="dialog-header"><div><h2 id="remove-title">Remove this document?</h2><p id="remove-description"></p></div></div>
+    <div class="dialog-footer"><button class="button secondary close-dialog" type="button">Cancel</button>
+      <button class="button danger" id="remove-button" type="button">Remove document</button></div>
+    <p id="remove-feedback" class="activity" role="status" hidden></p>
+  </dialog>
+</body>
+</html>
